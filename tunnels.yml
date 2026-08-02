@@ -1,0 +1,21 @@
+# Registry of named SSH tunnels.
+# Paths and ports are validated before ssh is invoked.
+tunnels:
+  - name: db
+    host: bastion.internal
+    user: deploy
+    local_port: 15432
+    remote_host: 127.0.0.1
+    remote_port: 5432
+  - name: redis
+    host: bastion.internal
+    user: deploy
+    local_port: 16379
+    remote_host: 127.0.0.1
+    remote_port: 6379
+  - name: metrics
+    host: ops.internal
+    user: observer
+    local_port: 19090
+    remote_host: 127.0.0.1
+    remote_port: 9090
