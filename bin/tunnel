@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+# shellcheck source=../lib/tunnel.sh
+. "$ROOT_DIR/lib/tunnel.sh"
+
+CONFIG=${TUNNEL_CONFIG:-$ROOT_DIR/tunnels.yml}
+
+usage() {
+  cat <<'EOF'
+Usage: tunnel <command> [name]
+
+Commands:
+  list             Show registry entries and runtime state
+  start <name>     Start a named tunnel in the background
+  stop <name>      Stop a running tunnel
+  restart <name>   Stop then start a tunnel
+  status <name>    Report whether a tunnel is running
+
+Environment:
+  TUNNEL_CONFIG     Registry file (default: tunnels.yml)
+  TUNNEL_STATE_DIR  Runtime state directory
+EOF
+}
+
+case ${1:-} in
+  list)
+    shift
+    list_tunnels "$CONFIG"
+    ;;
+  start)
+    if [ "$#" -ne 2 ]; then
+      usage >&2
+      exit 2
+    fi
+    start_tunnel "$2" "$CONFIG"
+    ;;
+  stop)
+    if [ "$#" -ne 2 ]; then
+      usage >&2
+      exit 2
+    fi
+    stop_tunnel "$2"
+    ;;
+  restart)
+    if [ "$#" -ne 2 ]; then
+      usage >&2
+      exit 2
+    fi
+    restart_tunnel "$2" "$CONFIG"
+    ;;
+  status)
+    if [ "$#" -ne 2 ]; then
+      usage >&2
+      exit 2
+    fi
+    status_tunnel "$2"
+    ;;
+  ""|-h|--help)
+    usage
+    ;;
+  *)
+    usage >&2
+    exit 2
+    ;;
+esac
